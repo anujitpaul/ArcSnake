@@ -1,0 +1,302 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ARC SNAKE ARENA design tokens: space-separated RGB so Tailwind opacity works. */
+:root,
+:root[data-theme='dark'] {
+  --bg: 5 8 24;
+  --bg2: 12 16 44;
+  --surface: 14 20 52;
+  --line: 120 160 255;
+  --ink: 232 240 255;
+  --muted: 150 166 206;
+  --blue: 95 190 255;
+  --purple: 175 143 244;
+  --green: 59 229 143;
+  --danger: 255 79 129;
+  --warn: 255 209 102;
+  --on-accent: 4 12 30;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: 238 242 255;
+  --bg2: 226 233 255;
+  --surface: 255 255 255;
+  --line: 52 80 170;
+  --ink: 16 32 74;
+  --muted: 84 100 140;
+  --blue: 29 127 224;
+  --purple: 122 75 224;
+  --green: 8 150 92;
+  --danger: 214 47 98;
+  --warn: 176 110 0;
+  --on-accent: 255 255 255;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: rgb(var(--bg));
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: 'DM Sans', ui-sans-serif, sans-serif;
+  color: rgb(var(--ink));
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgb(var(--purple) / 0.22), transparent 60%),
+    radial-gradient(800px 480px at 95% 8%, rgb(var(--blue) / 0.18), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgb(var(--green) / 0.1), transparent 60%),
+    rgb(var(--bg));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* animated neon grid behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(var(--blue) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--blue) / 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  animation: grid-drift 14s linear infinite;
+}
+
+@keyframes grid-drift {
+  to {
+    background-position: 44px 44px;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgb(var(--green) / 0.35), 0 0 0 1px rgb(var(--green) / 0.6);
+  }
+  50% {
+    box-shadow: 0 0 34px rgb(var(--green) / 0.55), 0 0 0 1px rgb(var(--green) / 0.9);
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Space Grotesk', ui-sans-serif, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+  }
+
+  .panel {
+    background: rgb(var(--surface) / 0.72);
+    border: 1px solid rgb(var(--line) / 0.18);
+    border-radius: 20px;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .panel-inner {
+    background: rgb(var(--line) / 0.07);
+    border: 1px solid rgb(var(--line) / 0.12);
+    border-radius: 14px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    border: 1px solid rgb(var(--line) / 0.28);
+    background: rgb(var(--line) / 0.08);
+    color: rgb(var(--ink));
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) {
+    background: rgb(var(--line) / 0.16);
+    border-color: rgb(var(--blue) / 0.6);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn:focus-visible,
+  .tab:focus-visible,
+  .dpad:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid rgb(var(--blue));
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: rgb(var(--green));
+    color: rgb(var(--on-accent));
+    border-color: transparent;
+    animation: pulse-glow 2.8s ease-in-out infinite;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: rgb(var(--green));
+    filter: brightness(1.08);
+    border-color: transparent;
+  }
+  .btn-primary:disabled {
+    animation: none;
+  }
+
+  .btn-danger {
+    border-color: rgb(var(--danger) / 0.5);
+    color: rgb(var(--danger));
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    color: rgb(var(--muted));
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover {
+    color: rgb(var(--ink));
+  }
+  .tab[aria-current='page'] {
+    color: rgb(var(--ink));
+    background: rgb(var(--blue) / 0.14);
+    border-color: rgb(var(--blue) / 0.4);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgb(var(--line) / 0.22);
+    background: rgb(var(--line) / 0.08);
+  }
+
+  .dpad {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgb(var(--blue) / 0.12);
+    border: 1px solid rgb(var(--blue) / 0.45);
+    color: rgb(var(--blue));
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.08s, background 0.1s;
+  }
+  .dpad:active {
+    transform: scale(0.92);
+    background: rgb(var(--blue) / 0.32);
+  }
+
+  .enter {
+    animation: float-in 0.35s ease both;
+  }
+
+  .neon-text {
+    background: linear-gradient(90deg, rgb(var(--blue)), rgb(var(--purple)) 55%, rgb(var(--green)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .scroll-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+select,
+input[type='range'] {
+  accent-color: rgb(var(--green));
+}
+
+select {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+  border: 1px solid rgb(var(--line) / 0.28);
+}
+
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* Sonner toasts follow the arcade palette */
+[data-sonner-toast] {
+  font-family: 'DM Sans', sans-serif !important;
+}

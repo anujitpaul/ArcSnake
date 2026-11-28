@@ -1,0 +1,42 @@
+import { AppProvider, useApp } from '@/state/AppContext'
+import { GameScreen } from '@/components/GameScreen'
+import { Header } from '@/components/Header'
+import { Home } from '@/components/Home'
+import { HowToPlay } from '@/components/HowToPlay'
+import { LeaderboardCard } from '@/components/Leaderboard'
+import { Profile } from '@/components/Profile'
+import { SettingsScreen } from '@/components/Settings'
+
+function Screen() {
+  const { view } = useApp()
+  switch (view) {
+    case 'play':
+      return <GameScreen />
+    case 'leaderboard':
+      return (
+        <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+          <LeaderboardCard />
+        </div>
+      )
+    case 'profile':
+      return <Profile />
+    case 'settings':
+      return <SettingsScreen />
+    default:
+      return <Home />
+  }
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <div className="min-h-dvh">
+        <Header />
+        <main>
+          <Screen />
+        </main>
+        <HowToPlay />
+      </div>
+    </AppProvider>
+  )
+}

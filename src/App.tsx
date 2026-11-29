@@ -8,6 +8,7 @@ import { HowToPlay } from '@/components/HowToPlay'
 import { LeaderboardCard } from '@/components/Leaderboard'
 import { Merchant } from '@/components/Merchant'
 import { Profile } from '@/components/Profile'
+import { Splitter } from '@/components/Splitter'
 import { SettingsScreen } from '@/components/Settings'
 
 function Screen() {
@@ -25,6 +26,8 @@ function Screen() {
       return <Assistant />
     case 'merchant':
       return <Merchant />
+    case 'splitter':
+      return <Splitter />
     case 'checkout':
       return <Checkout />
     case 'profile':

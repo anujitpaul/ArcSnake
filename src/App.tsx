@@ -1,4 +1,5 @@
 import { AppProvider, useApp } from '@/state/AppContext'
+import { Assistant } from '@/components/Assistant'
 import { GameScreen } from '@/components/GameScreen'
 import { Header } from '@/components/Header'
 import { Home } from '@/components/Home'
@@ -18,6 +19,8 @@ function Screen() {
           <LeaderboardCard />
         </div>
       )
+    case 'assistant':
+      return <Assistant />
     case 'profile':
       return <Profile />
     case 'settings':

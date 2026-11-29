@@ -13,6 +13,7 @@ Built with [Arc Studio](https://studio.arc.io)
 - Local game history for guests and per-wallet history for connected players
 - Six achievements, tracked locally and recorded onchain for verified games
 - Global top 10 leaderboard read from the contract, with explorer links for verified records
+- Payment Assistant: type a request such as "tip rank 1 0.10 USDC" or "send 0.25 USDC to 0x..." to send testnet USDC. It shows a summary and only sends after you confirm. Requests are understood with simple built-in command matching, not an external AI model
 - Wallet is optional. Guest play always works
 
 Scores shown as "Local only" never reach the contract. Only runs replayed and signed by the score server can be submitted.

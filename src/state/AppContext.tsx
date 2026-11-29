@@ -15,7 +15,7 @@ import {
   type Settings,
 } from '@/lib/storage'
 
-export type View = 'home' | 'play' | 'leaderboard' | 'profile' | 'settings'
+export type View = 'home' | 'play' | 'leaderboard' | 'assistant' | 'profile' | 'settings'
 
 export interface AppContextValue {
   settings: Settings

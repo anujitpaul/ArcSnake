@@ -10,6 +10,7 @@
 import { isAddress } from 'viem'
 import { buildShareLink } from '@/lib/share'
 import { parseUsdc } from '@/onchain-money'
+import type { InvoiceDetails } from './smart'
 
 export type InvoiceStatus = 'open' | 'paid' | 'cancelled'
 
@@ -29,6 +30,8 @@ export interface Invoice {
   paidTx?: `0x${string}`
   payer?: `0x${string}`
   paidAt?: number
+  /** Present for invoices made with the smart generator (line items, client, notes). */
+  details?: InvoiceDetails
 }
 
 /** What the checkout link carries. */

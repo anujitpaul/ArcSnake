@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { usePublicClient } from 'wagmi'
-import { Ban, Code2, ExternalLink, Link2, Loader2, Plus, RefreshCw, Store } from 'lucide-react'
+import { Ban, Code2, ExternalLink, FileText, Link2, Loader2, Plus, RefreshCw, Sparkles, Store } from 'lucide-react'
 import { ARC_CHAIN_ID, arcChain, shortAddress, txUrl } from '@/chain/arena'
 import { findPayments, verifyTransaction } from '@/merchant/detect'
 import {
@@ -15,9 +15,12 @@ import {
   validatePrice,
   type Invoice,
 } from '@/merchant/invoices'
+import type { InvoiceDetails } from '@/merchant/smart'
 import { formatUsdc } from '@/onchain-money'
 import { useApp } from '@/state/AppContext'
 import { EmptyState, Stat, formatDate } from './parts'
+import { InvoiceDocument } from './InvoiceDocument'
+import { SmartInvoice } from './SmartInvoice'
 import { WebhooksPanel } from './WebhooksPanel'
 
 const EXPIRIES = [
@@ -29,7 +32,7 @@ const EXPIRIES = [
 
 const copy = (text: string, ok: string) => void navigator.clipboard.writeText(text).then(() => toast.success(ok))
 
-function InvoiceRow({ inv, onCancel }: { inv: Invoice; onCancel: () => void }) {
+function InvoiceRow({ inv, onCancel, onView }: { inv: Invoice; onCancel: () => void; onView: () => void }) {
   const [link, setLink] = useState<string | null>(null)
   useEffect(() => {
     let live = true
@@ -58,6 +61,11 @@ function InvoiceRow({ inv, onCancel }: { inv: Invoice; onCancel: () => void }) {
           </span>
         </div>
       </div>
+      {inv.status !== 'open' && inv.details && (
+        <button className="btn mt-3 min-h-[40px] px-3 text-[13px]" onClick={onView}>
+          <FileText size={14} /> Invoice
+        </button>
+      )}
       {inv.status === 'paid' && inv.paidTx && (
         <div className="mt-2 text-xs text-muted">
           Paid by <span className="font-mono-num">{inv.payer ? shortAddress(inv.payer) : 'unknown'}</span> ·{' '}
@@ -68,6 +76,11 @@ function InvoiceRow({ inv, onCancel }: { inv: Invoice; onCancel: () => void }) {
       )}
       {inv.status === 'open' && (
         <div className="mt-3 flex flex-wrap gap-2">
+          {inv.details && (
+            <button className="btn min-h-[40px] px-3 text-[13px]" onClick={onView}>
+              <FileText size={14} /> Invoice
+            </button>
+          )}
           <button className="btn min-h-[40px] px-3 text-[13px]" disabled={!link} onClick={() => link && copy(link, 'Checkout link copied')}>
             <Link2 size={14} /> Copy link
           </button>
@@ -108,6 +121,10 @@ export function Merchant() {
   const [txInput, setTxInput] = useState('')
   const [verifying, setVerifying] = useState(false)
   const latest = useRef(invoices)
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const [viewingId, setViewingId] = useState<string | null>(null)
+  const [viewLink, setViewLink] = useState<{ id: string; url: string } | null>(null)
+  const viewing = invoices.find((i) => i.id === viewingId) ?? null
 
   // Reload invoices whenever the connected merchant wallet changes.
   const [loadedFor, setLoadedFor] = useState(merchant)
@@ -118,6 +135,12 @@ export function Merchant() {
   useEffect(() => {
     latest.current = invoices
   }, [invoices])
+
+  useEffect(() => {
+    if (!viewing) return
+    const id = viewing.id
+    void checkoutLink(viewing).then((url) => setViewLink({ id, url }))
+  }, [viewing])
 
   const update = useCallback(
     (fn: (prev: Invoice[]) => Invoice[]) => {
@@ -161,38 +184,51 @@ export function Merchant() {
     return () => window.clearInterval(t)
   }, [scan, invoices.length])
 
-  const create = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!merchant || !client) return
-    const v = validatePrice(price)
-    if (v.raw === undefined) return setFormError(v.error ?? 'Invalid amount')
+  const addInvoice = async (input: {
+    price: string
+    memo: string
+    expiryMs: number
+    details?: InvoiceDetails
+  }): Promise<{ invoice?: Invoice; error?: string }> => {
+    if (!merchant || !client) return { error: 'Connect your wallet first.' }
+    const v = validatePrice(input.price)
+    if (v.raw === undefined) return { error: v.error ?? 'Invalid amount' }
     const due = uniqueAmountDue(v.raw, latest.current)
-    if (due === null) return setFormError('Too many invoices share this price. Change the amount slightly.')
-    setCreating(true)
-    setFormError(null)
+    if (due === null) return { error: 'Too many invoices share this price. Change the amount slightly.' }
     try {
       const block = await client.getBlockNumber()
       const now = Date.now()
       const inv: Invoice = {
         id: newInvoiceId(),
         merchant,
-        price: price.trim().replace(',', '.'),
+        price: input.price.trim().replace(',', '.'),
         amountDue: due.toString(),
-        memo: memo.trim().slice(0, MAX_MEMO),
+        memo: input.memo.trim().slice(0, MAX_MEMO),
         createdAt: now,
         createdBlock: block.toString(),
-        expiresAt: expiry ? now + expiry : null,
+        expiresAt: input.expiryMs ? now + input.expiryMs : null,
         status: 'open',
+        details: input.details,
       }
       update((l) => [inv, ...l])
+      return { invoice: inv }
+    } catch {
+      return { error: 'Could not read the current block from the network. Try again.' }
+    }
+  }
+
+  const create = async (e: FormEvent) => {
+    e.preventDefault()
+    setCreating(true)
+    setFormError(null)
+    const res = await addInvoice({ price, memo, expiryMs: expiry })
+    if (res.error) setFormError(res.error)
+    else {
       setPrice('')
       setMemo('')
       toast.success('Invoice created')
-    } catch {
-      setFormError('Could not read the current block from the network. Try again.')
-    } finally {
-      setCreating(false)
     }
+    setCreating(false)
   }
 
   const verify = async (e: FormEvent) => {
@@ -248,7 +284,11 @@ export function Merchant() {
           <p className="mt-1 text-xs text-muted">
             Payments go to <span className="font-mono-num">{shortAddress(merchant)}</span> on {arcChain.name}. No fees, no custody.
           </p>
-          <form onSubmit={(e) => void create(e)} className="mt-4 space-y-3">
+          <button className="btn mt-4 w-full" onClick={() => setBuilderOpen(true)}>
+            <Sparkles size={16} /> Smart invoice (line items, tax, PDF)
+          </button>
+          <div className="label mt-4">Quick invoice</div>
+          <form onSubmit={(e) => void create(e)} className="mt-2 space-y-3">
             <div>
               <label htmlFor="inv-price" className="label">
                 Price (USDC)
@@ -352,6 +392,7 @@ export function Merchant() {
                 <InvoiceRow
                   key={inv.id}
                   inv={inv}
+                  onView={() => setViewingId(inv.id)}
                   onCancel={() => update((l) => l.map((i) => (i.id === inv.id ? { ...i, status: 'cancelled' } : i)))}
                 />
               ))}
@@ -361,6 +402,31 @@ export function Merchant() {
 
         <WebhooksPanel invoices={invoices} />
       </div>
+
+      {builderOpen && (
+        <SmartInvoice
+          merchant={merchant}
+          existing={invoices}
+          onClose={() => setBuilderOpen(false)}
+          onCreate={addInvoice}
+          onCreated={(inv) => {
+            setBuilderOpen(false)
+            setViewLink(null)
+            setViewingId(inv.id)
+            toast.success('Invoice created')
+          }}
+        />
+      )}
+      {viewing?.details && (
+        <InvoiceDocument
+          invoice={viewing}
+          link={viewLink?.id === viewing.id ? viewLink.url : null}
+          onClose={() => {
+            setViewingId(null)
+            setViewLink(null)
+          }}
+        />
+      )}
     </div>
   )
 }

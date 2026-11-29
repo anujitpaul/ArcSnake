@@ -300,3 +300,34 @@ select {
 [data-sonner-toast] {
   font-family: 'DM Sans', sans-serif !important;
 }
+
+/* Printing an invoice: show only the document, on white paper */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-host {
+    position: static !important;
+    overflow: visible !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  body::before {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}

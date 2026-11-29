@@ -1,10 +1,12 @@
 import { AppProvider, useApp } from '@/state/AppContext'
 import { Assistant } from '@/components/Assistant'
+import { Checkout } from '@/components/Checkout'
 import { GameScreen } from '@/components/GameScreen'
 import { Header } from '@/components/Header'
 import { Home } from '@/components/Home'
 import { HowToPlay } from '@/components/HowToPlay'
 import { LeaderboardCard } from '@/components/Leaderboard'
+import { Merchant } from '@/components/Merchant'
 import { Profile } from '@/components/Profile'
 import { SettingsScreen } from '@/components/Settings'
 
@@ -21,6 +23,10 @@ function Screen() {
       )
     case 'assistant':
       return <Assistant />
+    case 'merchant':
+      return <Merchant />
+    case 'checkout':
+      return <Checkout />
     case 'profile':
       return <Profile />
     case 'settings':

@@ -14,6 +14,7 @@ Built with [Arc Studio](https://studio.arc.io)
 - Six achievements, tracked locally and recorded onchain for verified games
 - Global top 10 leaderboard read from the contract, with explorer links for verified records
 - Payment Assistant: type a request such as "tip rank 1 0.10 USDC" or "send 0.25 USDC to 0x..." to send testnet USDC. It shows a summary and only sends after you confirm. Requests are understood with simple built-in command matching, not an external AI model
+- Merchant Payment Gateway: connect a wallet, create USDC invoices and share a checkout link. Customers pay straight to your wallet (no fees, no custody) and the invoice turns "Paid" once the payment is detected on Arc Testnet. A tiny reference under 0.001 USDC is added to each invoice so payments can be matched. Invoices are stored in your browser
 - Wallet is optional. Guest play always works
 
 Scores shown as "Local only" never reach the contract. Only runs replayed and signed by the score server can be submitted.

@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { audio } from '@/game/audio'
 import { useWallet, type WalletState } from '@/chain/useWallet'
 import { useOnchainPlayer, type OnchainPlayer } from '@/chain/useArena'
+import { readCheckoutToken } from '@/merchant/invoices'
 import type { Totals } from '@/lib/achievements'
 import {
   identityFor,
@@ -15,7 +16,7 @@ import {
   type Settings,
 } from '@/lib/storage'
 
-export type View = 'home' | 'play' | 'leaderboard' | 'assistant' | 'profile' | 'settings'
+export type View = 'home' | 'play' | 'leaderboard' | 'assistant' | 'merchant' | 'checkout' | 'profile' | 'settings'
 
 export interface AppContextValue {
   settings: Settings
@@ -43,7 +44,8 @@ export function useApp(): AppContextValue {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(loadSettings)
-  const [view, setView] = useState<View>('home')
+  // A shared checkout link (?inv=...) opens the customer checkout directly.
+  const [view, setView] = useState<View>(() => (readCheckoutToken() ? 'checkout' : 'home'))
   const [howToOpen, setHowToOpen] = useState(false)
   const wallet = useWallet()
   const identity = identityFor(wallet.address)
@@ -66,6 +68,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     audio.setSfx(settings.sfx)
     saveSettings(settings)
   }, [settings])
+
+  const go = useCallback((v: View) => {
+    // Leaving checkout drops the invoice from the address bar so a reload does not reopen it.
+    if (v !== 'checkout' && readCheckoutToken()) window.history.replaceState(null, '', window.location.pathname)
+    setView(v)
+  }, [])
 
   const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), [])
 
@@ -98,7 +106,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       settings,
       updateSettings,
       view,
-      go: setView,
+      go,
       howToOpen,
       setHowToOpen,
       wallet,
@@ -109,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateRecord,
       onchain,
     }),
-    [settings, updateSettings, view, howToOpen, wallet, identity, records, totals, addRecord, updateRecord, onchain],
+    [settings, updateSettings, go, view, howToOpen, wallet, identity, records, totals, addRecord, updateRecord, onchain],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

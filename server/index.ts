@@ -10,9 +10,13 @@
  * VITE_ARC_SNAKE_ARENA_ADDRESS from .env; never prints the key).
  */
 import { randomBytes } from 'node:crypto'
-import { getAddress, isAddress } from 'viem'
+import { createPublicClient, getAddress, http, isAddress } from 'viem'
+import { arcTestnet } from 'viem/chains'
 import { privateKeyToAccount } from 'viem/accounts'
 import { DIFFICULTIES, DIFFICULTY_INDEX, replay, type Difficulty, type InputEvent } from '../src/game/engine'
+import { requireChain } from '../src/onchain-facts'
+import { Store } from './webhooks/store'
+import { WebhookService } from './webhooks/service'
 import { ATTESTATION_TYPES, type Attestation, type SubmitResponse } from '../src/lib/protocol'
 
 const PORT = Number(process.env.SCORE_SERVER_PORT ?? 3001)
@@ -149,12 +153,30 @@ async function submit(req: Request): Promise<Response> {
   return json(response)
 }
 
+// ---- payment webhooks -------------------------------------------------------
+// RPC: sandbox proxy first, then the public endpoint from the shared chain facts.
+const proxyChains = (process.env.RPC_PROXY_CHAINS ?? '').split(',')
+const rpcUrl =
+  process.env.RPC_URL_Arc_Testnet ??
+  (process.env.RPC_PROXY_BASE_URL && proxyChains.includes('Arc_Testnet')
+    ? `${process.env.RPC_PROXY_BASE_URL}/api/rpc/Arc_Testnet?_rpc_token=${process.env.RPC_PROXY_TOKEN ?? ''}`
+    : requireChain(CHAIN_ID).rpcUrls[0])
+const webhooks = new WebhookService({
+  store: new Store(new URL('./data/webhooks.json', import.meta.url).pathname),
+  client: createPublicClient({ chain: arcTestnet, transport: http(rpcUrl) }),
+  // Only for local development against a receiver on localhost. Never enable in production.
+  allowPrivate: process.env.WEBHOOK_ALLOW_PRIVATE === '1',
+})
+webhooks.start()
+
 Bun.serve({
   port: PORT,
   hostname: '127.0.0.1',
   async fetch(req) {
     const { pathname } = new URL(req.url)
     try {
+      const hook = await webhooks.handle(req, pathname)
+      if (hook) return hook
       if (req.method === 'GET' && pathname === '/health') {
         return json({ ok: true, signer: signer.address, contract: verifyingContract, chainId: CHAIN_ID })
       }

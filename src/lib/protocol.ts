@@ -51,3 +51,7 @@ export const ATTESTATION_TYPES = {
     { name: 'deadline', type: 'uint64' },
   ],
 } as const
+
+/** Message a merchant wallet signs to get webhook access. Shared by browser and server. */
+export const webhookAuthMessage = (merchant: string, issuedAt: number): string =>
+  `ARC SNAKE ARENA webhook access\nMerchant: ${merchant.toLowerCase()}\nIssued: ${issuedAt}\nChain: 5042002`

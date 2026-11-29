@@ -22,7 +22,9 @@ export interface ScanResult {
 }
 
 /** One pass over recent transfers to the merchant, matched against all open invoices. */
-export async function findPayments(client: PublicClient, merchant: `0x${string}`, open: Invoice[]): Promise<ScanResult> {
+export type Watchable = Pick<Invoice, 'id' | 'amountDue' | 'createdBlock'>
+
+export async function findPayments(client: PublicClient, merchant: `0x${string}`, open: Watchable[]): Promise<ScanResult> {
   const found = new Map<string, Found>()
   const usdc = getUsdc(ARC_CHAIN_ID)
   if (!usdc || open.length === 0) return { found, truncated: false }

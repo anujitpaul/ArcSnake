@@ -15,6 +15,7 @@ Built with [Arc Studio](https://studio.arc.io)
 - Global top 10 leaderboard read from the contract, with explorer links for verified records
 - Payment Assistant: type a request such as "tip rank 1 0.10 USDC" or "send 0.25 USDC to 0x..." to send testnet USDC. It shows a summary and only sends after you confirm. Requests are understood with simple built-in command matching, not an external AI model
 - Merchant Payment Gateway: connect a wallet, create USDC invoices and share a checkout link. Customers pay straight to your wallet (no fees, no custody) and the invoice turns "Paid" once the payment is detected on Arc Testnet. A tiny reference under 0.001 USDC is added to each invoice so payments can be matched. Invoices are stored in your browser
+- Payment Webhooks: register an https endpoint on the Merchant tab and get a signed request whenever one of your invoices is paid. Deliveries are retried with growing delays, and there is a test button, a delivery log and a secret you can rotate. Needs the score server running
 - Payment Splitter: send one USDC amount to 2 to 10 wallets by percentage. Shares are shown as exact amounts that add up to the total, and each transfer is confirmed in your wallet and linked on the explorer. If one transfer fails you can retry the rest
 - Wallet is optional. Guest play always works
 
@@ -42,6 +43,7 @@ The app works without the server, but runs are then local only and cannot be sub
 | --- | --- |
 | `bun run dev` | Start the app |
 | `bun run server` | Start the score verification server |
+| `bun run webhooks:test` | Self-test of webhook signing, retries and URL safety (no network needed) |
 | `bun run e2e:verify` | Check the server against the deployed contract (no transaction is sent) |
 | `bun run check` | Lint and typecheck |
 | `bun run contracts:build` | Compile the contract |
@@ -56,6 +58,8 @@ The app works without the server, but runs are then local only and cannot be sub
 | `VITE_SCORE_SIGNER_ADDRESS` | Public address of the score signer (informational) |
 | `SCORE_SIGNER_PRIVATE_KEY` | Server only. Key of the score signer. Never commit it, never prefix it with `VITE_` |
 | `SCORE_SERVER_PORT` | Optional. Score server port, default 3001 |
+| `WEBHOOK_ALLOW_PRIVATE` | Optional, local development only. Set to `1` to let webhooks reach localhost. Leave unset otherwise |
+| `RPC_URL_Arc_Testnet` | Optional. Your own Arc Testnet RPC for the server's payment watcher (falls back to the public endpoint) |
 
 `.env` is git-ignored.
 

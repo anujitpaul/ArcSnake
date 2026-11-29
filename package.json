@@ -7,6 +7,7 @@
     "dev": "vite",
     "server": "bun run ./server/index.ts",
     "e2e:verify": "bun run ./scripts/e2e-verify.ts",
+    "webhooks:test": "bun run ./scripts/webhook-selftest.ts",
     "deploy:self": "bun run ./scripts/self-deploy.ts",
     "compass:deploy": "bun run ./scripts/compass-deploy.ts",
     "fetch:abi": "bun run ./scripts/fetch-abi.ts",

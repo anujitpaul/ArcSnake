@@ -18,6 +18,7 @@ import {
 import { formatUsdc } from '@/onchain-money'
 import { useApp } from '@/state/AppContext'
 import { EmptyState, Stat, formatDate } from './parts'
+import { WebhooksPanel } from './WebhooksPanel'
 
 const EXPIRIES = [
   { label: '1 hour', ms: 3_600_000 },
@@ -357,6 +358,8 @@ export function Merchant() {
             </ul>
           )}
         </section>
+
+        <WebhooksPanel invoices={invoices} />
       </div>
     </div>
   )

@@ -9,6 +9,7 @@ import { LeaderboardCard } from '@/components/Leaderboard'
 import { Merchant } from '@/components/Merchant'
 import { Profile } from '@/components/Profile'
 import { Splitter } from '@/components/Splitter'
+import { Swap } from '@/components/Swap'
 import { SettingsScreen } from '@/components/Settings'
 
 function Screen() {
@@ -28,6 +29,8 @@ function Screen() {
       return <Merchant />
     case 'splitter':
       return <Splitter />
+    case 'swap':
+      return <Swap />
     case 'checkout':
       return <Checkout />
     case 'profile':

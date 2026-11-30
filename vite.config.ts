@@ -27,6 +27,8 @@ export default defineConfig({
       'framer-motion',
       'lucide-react',
       'sonner',
+      '@circle-fin/app-kit',
+      '@circle-fin/adapter-viem-v2',
       'clsx',
       'tailwind-merge',
       'vite-plugin-node-polyfills/shims/buffer',

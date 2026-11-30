@@ -1,4 +1,4 @@
-import { Bot, Gamepad2, Home, Moon, Settings, Split, Store, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeftRight, Bot, Gamepad2, Home, Moon, Settings, Split, Store, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react'
 import { audio } from '@/game/audio'
 import { useApp, type View } from '@/state/AppContext'
 import { Logo } from './Logo'
@@ -11,6 +11,7 @@ const TABS: { view: View; label: string; icon: typeof Home }[] = [
   { view: 'assistant', label: 'Assistant', icon: Bot },
   { view: 'merchant', label: 'Merchant', icon: Store },
   { view: 'splitter', label: 'Split', icon: Split },
+  { view: 'swap', label: 'Swap', icon: ArrowLeftRight },
   { view: 'profile', label: 'Profile', icon: User },
   { view: 'settings', label: 'Settings', icon: Settings },
 ]

@@ -15,6 +15,7 @@ Built with [Arc Studio](https://studio.arc.io)
 - Global top 10 leaderboard read from the contract, with explorer links for verified records
 - Payment Assistant: type a request such as "tip rank 1 0.10 USDC" or "send 0.25 USDC to 0x..." to send testnet USDC. It shows a summary and only sends after you confirm. Requests are understood with simple built-in command matching, not an external AI model
 - Merchant Payment Gateway: connect a wallet, create USDC invoices and share a checkout link. Customers pay straight to your wallet (no fees, no custody) and the invoice turns "Paid" once the payment is detected on Arc Testnet. A tiny reference under 0.001 USDC is added to each invoice so payments can be matched. Invoices are stored in your browser
+- Swap: swap between USDC, EURC and cirBTC on Arc Testnet with a reviewed quote, slippage control and an explorer link. Quotes come from a swap provider (a third-party aggregator or Circle) and testnet liquidity can be thin
 - Smart Invoice Generator: build detailed invoices with line items, discount, tax, client details and due date, or describe one in plain words and let the form fill itself. Each invoice gets a pay link and a clean document you can print, save as PDF or download as HTML
 - Payment Webhooks: register an https endpoint on the Merchant tab and get a signed request whenever one of your invoices is paid. Deliveries are retried with growing delays, and there is a test button, a delivery log and a secret you can rotate. Needs the score server running
 - Payment Splitter: send one USDC amount to 2 to 10 wallets by percentage. Shares are shown as exact amounts that add up to the total, and each transfer is confirmed in your wallet and linked on the explorer. If one transfer fails you can retry the rest
@@ -56,6 +57,7 @@ The app works without the server, but runs are then local only and cannot be sub
 | --- | --- |
 | `VITE_ARC_SNAKE_ARENA_ADDRESS` | Deployed contract address. Without it the leaderboard and submissions are disabled |
 | `VITE_ARC_SNAKE_ARENA_TX` | Optional. Deployment transaction hash, shown in Settings |
+| `VITE_ARC_EURC_ADDRESS` | Optional. EURC token address on Arc Testnet, used to show your EURC balance in Swap |
 | `VITE_SCORE_SIGNER_ADDRESS` | Public address of the score signer (informational) |
 | `SCORE_SIGNER_PRIVATE_KEY` | Server only. Key of the score signer. Never commit it, never prefix it with `VITE_` |
 | `SCORE_SERVER_PORT` | Optional. Score server port, default 3001 |
